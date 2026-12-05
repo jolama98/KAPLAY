@@ -9,18 +9,29 @@ const k = kaplay({
   background: [0, 0, 0],
 });
 k.loadSound("shoot", "sound/shoot_laser_02.wav");
-k.loadSound("explosion", "sound/explosion_small_02.wav");
+k.loadSound("explosionSound", "sound/explosion_small_02.wav");
+// Load sprites
+k.loadSprite("player", "assets/ships/2.png");
+k.loadSprite("enemy", "assets/ships/9.png");
+k.loadSprite("boss", "assets/ships/8.png");
+k.loadSprite("bullet", "assets/shots/1.png");
+k.loadSprite("explosionSprite", "assets/effects/fx-1.png", {
+  sliceX: 6,
+  sliceY: 1,
+  anims: {
+    bust: {
+      from: 0,
+      to: 5,
+      loop: false,
+      speed: 18,
+    },
+  },
+});
 
 // PLAYER shit
 const PLAYER_SPEED = 380;
 const PLAYER_SIZE = 32;
-const player = k.add([
-  k.rect(PLAYER_SIZE, PLAYER_SIZE),
-  k.area(),
-  k.pos(300, 430),
-  k.color(100, 105, 205),
-  "",
-]);
+const player = k.add([k.sprite("player"), k.area(), k.pos(300, 430), "player"]);
 
 // MAP shit
 const MAP_WIDTH = 640;
@@ -33,22 +44,33 @@ const ENEMY_SPEED = 100;
 
 function spawnEnemy() {
   k.add([
-    k.circle(ENEMY_SIZE / 3),
+    k.sprite("enemy"),
     k.area(),
     k.pos(Math.random() * (MAP_WIDTH - ENEMY_SIZE), 0),
-    k.color(255, 0, 0),
     k.move(k.DOWN, ENEMY_SPEED),
     "enemy",
   ]);
 }
 
-// Collision detection: register ONCE
 k.onCollide("bullet", "enemy", (bullet, enemy) => {
   bullet.destroy();
+
+  // Get the enemy's center position
+  const explosionPosition = k.vec2(
+    enemy.pos.x + ENEMY_SIZE / 1,
+    enemy.pos.y + ENEMY_SIZE / 1,
+  );
+
+  // Create visual explosion
+  createExplosion(explosionPosition);
+
+  // Play explosion sound
+  k.play("explosionSound");
+
+  // Destroy enemy
   enemy.destroy();
 
-  k.play("explosion");
-
+  // Spawn replacement
   k.wait(1, () => {
     spawnEnemy();
   });
@@ -90,11 +112,10 @@ function checkBoundaries() {
 
 function shoot() {
   k.add([
-    k.rect(5, 20),
     k.pos(player.pos.x + PLAYER_SIZE / 2 - 2.5, player.pos.y - 15),
-    k.color(255, 255, 255),
     k.area(),
     k.move(k.UP, 600),
+    k.sprite("bullet"),
     "bullet",
   ]);
   k.play("shoot");
@@ -105,3 +126,17 @@ k.onUpdate("bullet", (bullet) => {
     bullet.destroy();
   }
 });
+
+function createExplosion(position) {
+  const explosion = k.add([
+    k.sprite("explosionSprite"),
+    k.pos(position),
+    k.anchor("center"),
+    k.scale(1),
+  ]);
+  explosion.play("bust", {
+    onEnd: () => {
+      explosion.destroy();
+    },
+  });
+}
