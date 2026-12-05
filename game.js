@@ -8,9 +8,13 @@ const k = kaplay({
   height: 480,
   background: [0, 0, 0],
 });
+
+//load sounds
 k.loadSound("shoot", "sound/shoot_laser_02.wav");
 k.loadSound("explosionSound", "sound/explosion_small_02.wav");
+
 // Load sprites
+k.loadSprite("spaceBackground", "assets/backgrounds/1.png");
 k.loadSprite("player", "assets/ships/2.png");
 k.loadSprite("enemy", "assets/ships/9.png");
 k.loadSprite("boss", "assets/ships/8.png");
@@ -28,15 +32,21 @@ k.loadSprite("explosionSprite", "assets/effects/fx-1.png", {
   },
 });
 
-// PLAYER shit
-const PLAYER_SPEED = 380;
-const PLAYER_SIZE = 32;
-const player = k.add([k.sprite("player"), k.area(), k.pos(300, 430), "player"]);
-
 // MAP shit
 const MAP_WIDTH = 640;
 const MAP_HEIGHT = 480;
+
+const BG_SPEED = 100;
+
+const background1 = k.add([k.sprite("spaceBackground"), k.pos(0, 0)]);
+
+const background2 = k.add([k.sprite("spaceBackground"), k.pos(0, -MAP_HEIGHT)]);
+
+// PLAYER shit
+const PLAYER_SPEED = 380;
+const PLAYER_SIZE = 32;
 const MAX_X = MAP_WIDTH - PLAYER_SIZE;
+const player = k.add([k.sprite("player"), k.area(), k.pos(300, 430), "player"]);
 
 // ENEMY shit
 const ENEMY_SIZE = 32;
@@ -79,7 +89,7 @@ k.onCollide("bullet", "enemy", (bullet, enemy) => {
 // Enemy movement and boundaries: register ONCE
 k.onUpdate("enemy", (enemy) => {
   if (enemy.pos.y > MAP_HEIGHT) {
-    enemy.pos.y = 0;
+    enemy.pos.y = -ENEMY_SIZE;
     enemy.pos.x = Math.random() * (MAP_WIDTH - ENEMY_SIZE);
   }
 });
@@ -140,3 +150,19 @@ function createExplosion(position) {
     },
   });
 }
+
+k.onUpdate(() => {
+  const scrollAmount = BG_SPEED * k.dt();
+
+  background1.pos.y += scrollAmount;
+  background2.pos.y += scrollAmount;
+
+  // Reset background when it leaves the screen
+  if (background1.pos.y >= MAP_HEIGHT) {
+    background1.pos.y = background2.pos.y - MAP_HEIGHT;
+  }
+
+  if (background2.pos.y >= MAP_HEIGHT) {
+    background2.pos.y = background1.pos.y - MAP_HEIGHT;
+  }
+});
