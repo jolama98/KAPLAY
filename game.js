@@ -170,19 +170,21 @@ k.onUpdate(() => {
   }
 });
 
-// touchscreen controls
+// TOUCHSCREEN MOVEMENT
 
 let touchMoving = false;
 
-k.onTouchStart(() => {
+k.onTouchStart((pos) => {
   touchMoving = true;
+
+  player.pos.x = pos.x - PLAYER_SIZE / 2;
+  checkBoundaries();
 });
 
-k.onTouchMove(() => {
+k.onTouchMove((pos) => {
   if (!touchMoving) return;
 
-  const touchPosition = k.mousePos();
-  player.pos.x = touchPosition.x - PLAYER_SIZE / 2;
+  player.pos.x = pos.x - PLAYER_SIZE / 2;
   checkBoundaries();
 });
 
