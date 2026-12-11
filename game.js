@@ -6,9 +6,10 @@ import kaplay from "https://unpkg.com/kaplay@3001.0.19/dist/kaplay.mjs";
 const k = kaplay({
   width: 640,
   height: 480,
-  background: [0, 0, 0],
+  stretch: true,
+  letterbox: true,
+  background: [20, 20, 30],
 });
-
 //load sounds
 k.loadSound("shoot", "sound/shoot_laser_02.wav");
 k.loadSound("explosionSound", "sound/explosion_small_02.wav");
@@ -36,7 +37,7 @@ k.loadSprite("explosionSprite", "assets/effects/fx-1.png", {
 const MAP_WIDTH = 640;
 const MAP_HEIGHT = 480;
 
-const BG_SPEED = 100;
+const BG_SPEED = 40;
 
 const background1 = k.add([k.sprite("spaceBackground"), k.pos(0, 0)]);
 
@@ -56,7 +57,7 @@ function spawnEnemy() {
   k.add([
     k.sprite("enemy"),
     k.area(),
-    k.pos(Math.random() * (MAP_WIDTH - ENEMY_SIZE), 0),
+    k.pos(Math.random() * (MAP_WIDTH - ENEMY_SIZE), -ENEMY_SIZE),
     k.move(k.DOWN, ENEMY_SPEED),
     "enemy",
   ]);
@@ -112,14 +113,16 @@ k.onKeyPress("space", () => {
 });
 
 function checkBoundaries() {
+  const maxX = k.width() - PLAYER_SIZE;
+
   if (player.pos.x < 0) {
     player.pos.x = 0;
   }
-  if (player.pos.x > MAX_X) {
-    player.pos.x = MAX_X;
+
+  if (player.pos.x > maxX) {
+    player.pos.x = maxX;
   }
 }
-
 function shoot() {
   k.add([
     k.pos(player.pos.x + PLAYER_SIZE / 2 - 2.5, player.pos.y - 15),
