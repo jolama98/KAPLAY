@@ -169,3 +169,23 @@ k.onUpdate(() => {
     background2.pos.y = background1.pos.y - MAP_HEIGHT;
   }
 });
+
+// touchscreen controls
+
+let touchMoving = false;
+
+k.onTouchStart(() => {
+  touchMoving = true;
+});
+
+k.onTouchMove(() => {
+  if (!touchMoving) return;
+
+  const touchPosition = k.mousePos();
+  player.pos.x = touchPosition.x - PLAYER_SIZE / 2;
+  checkBoundaries();
+});
+
+k.onTouchEnd(() => {
+  touchMoving = false;
+});
