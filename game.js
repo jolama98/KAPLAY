@@ -121,30 +121,24 @@ k.onKeyDown("d", () => {
   checkBoundaries();
 });
 
-// ======================================
-// TOUCHSCREEN MOVEMENT
-// ======================================
+// TOUCHSCREEN TEST
 
-let touchMoving = false;
-
-k.onTouchStart((pos) => {
-  touchMoving = true;
+k.onTouchStart((pos, touch) => {
+  console.log("TOUCH START:", pos, touch);
 
   player.pos.x = pos.x - PLAYER_SIZE / 2;
-
   checkBoundaries();
 });
 
-k.onTouchMove((pos) => {
-  if (!touchMoving) return;
+k.onTouchMove((pos, touch) => {
+  console.log("TOUCH MOVE:", pos);
 
   player.pos.x = pos.x - PLAYER_SIZE / 2;
-
   checkBoundaries();
 });
 
-k.onTouchEnd(() => {
-  touchMoving = false;
+k.onTouchEnd((pos, touch) => {
+  console.log("TOUCH END");
 });
 
 // ======================================
