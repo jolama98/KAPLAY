@@ -1,8 +1,6 @@
 import kaplay from "https://unpkg.com/kaplay@3001.0.19/dist/kaplay.mjs";
 
-// ======================================
 // KAPLAY INITIALIZATION
-// ======================================
 
 const k = kaplay({
   width: 480,
@@ -12,9 +10,7 @@ const k = kaplay({
   background: [20, 20, 30],
 });
 
-// ======================================
 // GAME WORLD
-// ======================================
 
 const MAP_WIDTH = 480;
 const MAP_HEIGHT = 854;
@@ -27,16 +23,12 @@ const PLAYER_SIZE = 32;
 const ENEMY_SIZE = 32;
 const ENEMY_SPEED = 100;
 
-// ======================================
 // LOAD SOUNDS
-// ======================================
 
 k.loadSound("shoot", "sound/shoot_laser_02.wav");
 k.loadSound("explosionSound", "sound/explosion_small_02.wav");
 
-// ======================================
 // LOAD SPRITES
-// ======================================
 
 k.loadSprite("spaceBackground", "assets/backgrounds/1.png");
 k.loadSprite("player", "assets/ships/2.png");
@@ -57,9 +49,7 @@ k.loadSprite("explosionSprite", "assets/effects/fx-1.png", {
   },
 });
 
-// ======================================
 // BACKGROUND
-// ======================================
 
 // Assumes the background image is 640 x 480.
 // Scale uniformly to cover the portrait world.
@@ -80,9 +70,7 @@ const background2 = k.add([
   k.scale(BG_SCALE),
 ]);
 
-// ======================================
 // PLAYER
-// ======================================
 
 const player = k.add([
   k.sprite("player"),
@@ -91,9 +79,7 @@ const player = k.add([
   "player",
 ]);
 
-// ======================================
 // PLAYER BOUNDARIES
-// ======================================
 
 function checkBoundaries() {
   const maxX = MAP_WIDTH - PLAYER_SIZE;
@@ -107,9 +93,7 @@ function checkBoundaries() {
   }
 }
 
-// ======================================
 // KEYBOARD MOVEMENT
-// ======================================
 
 k.onKeyDown("a", () => {
   player.move(-PLAYER_SPEED, 0);
@@ -121,29 +105,27 @@ k.onKeyDown("d", () => {
   checkBoundaries();
 });
 
-// TOUCHSCREEN TEST
+// // TOUCHSCREEN TEST
 
-k.onTouchStart((pos, touch) => {
-  console.log("TOUCH START:", pos, touch);
+// k.onTouchStart((pos, touch) => {
+//   console.log("TOUCH START:", pos, touch);
 
-  player.pos.x = pos.x - PLAYER_SIZE / 2;
-  checkBoundaries();
-});
+//   player.pos.x = pos.x - PLAYER_SIZE / 2;
+//   checkBoundaries();
+// });
 
-k.onTouchMove((pos, touch) => {
-  console.log("TOUCH MOVE:", pos);
+// k.onTouchMove((pos, touch) => {
+//   console.log("TOUCH MOVE:", pos);
 
-  player.pos.x = pos.x - PLAYER_SIZE / 2;
-  checkBoundaries();
-});
+//   player.pos.x = pos.x - PLAYER_SIZE / 2;
+//   checkBoundaries();
+// });
 
-k.onTouchEnd((pos, touch) => {
-  console.log("TOUCH END");
-});
+// k.onTouchEnd((pos, touch) => {
+//   console.log("TOUCH END");
+// });
 
-// ======================================
 // SHOOTING
-// ======================================
 
 function shoot() {
   k.add([
@@ -169,9 +151,7 @@ k.onUpdate("bullet", (bullet) => {
   }
 });
 
-// ======================================
 // ENEMIES
-// ======================================
 
 function spawnEnemy() {
   k.add([
@@ -197,9 +177,7 @@ k.onUpdate("enemy", (enemy) => {
   }
 });
 
-// ======================================
 // EXPLOSIONS
-// ======================================
 
 function createExplosion(position) {
   const explosion = k.add([
@@ -216,9 +194,7 @@ function createExplosion(position) {
   });
 }
 
-// ======================================
 // COLLISIONS
-// ======================================
 
 k.onCollide("bullet", "enemy", (bullet, enemy) => {
   bullet.destroy();
@@ -239,9 +215,7 @@ k.onCollide("bullet", "enemy", (bullet, enemy) => {
   });
 });
 
-// ======================================
 // BACKGROUND SCROLLING
-// ======================================
 
 k.onUpdate(() => {
   const scrollAmount = BG_SPEED * k.dt();
