@@ -1,7 +1,9 @@
 import kaplay from "https://unpkg.com/kaplay@3001.0.19/dist/kaplay.mjs";
 
+import { createExplosion } from "./systems/effects.js";
 import { createHUD } from "./ui/hub.js";
 import { createPlayer, PLAYER_SIZE } from "./entities/player.js";
+import { dropItem } from "./systems/powerups.js";
 import { createEnemy, ENEMY_SIZE } from "./entities/enemy.js";
 import { createBullet } from "./entities/bullet.js";
 import { setupCollisions } from "./systems/collisions.js";
@@ -146,6 +148,44 @@ function spawnEnemyLoop() {
 }
 
 spawnEnemyLoop();
+
+// Collisions
+
+// PLAYER DAMAGE FLASH
+
+function flashPlayer() {
+  let flashes = 0;
+
+  function flash() {
+    if (flashes >= 6) {
+      player.color = k.rgb(255, 255, 255);
+      return;
+    }
+
+    player.color = flashes % 2 === 0 ? k.rgb(255, 0, 0) : k.rgb(255, 255, 255);
+
+    flashes++;
+
+    k.wait(0.15, flash);
+  }
+
+  flash();
+}
+
+setupCollisions(k, {
+  spawnEnemy,
+  ENEMY_SIZE,
+  playerHealth,
+  setPlayerHealth,
+  playerHealthText: hud.playerHealthText,
+  healthBar: hud.healthBar,
+  flashPlayer,
+  createExplosion,
+  dropItem,
+  setBulletSprite: (sprite) => {
+    bulletSprite = sprite;
+  },
+});
 
 k.onUpdate("enemy", (enemy) => {
   if (enemy.pos.y > MAP_HEIGHT) {

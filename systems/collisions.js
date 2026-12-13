@@ -31,9 +31,9 @@ export function setupCollisions(
       enemy.pos.y + ENEMY_SIZE / 2,
     );
 
-    createExplosion(explosionPosition);
+    createExplosion(k, explosionPosition);
     k.play("explosionSound");
-    dropItem(enemy.pos);
+    dropItem(k, enemy.pos);
 
     enemy.destroy();
 
@@ -54,7 +54,7 @@ export function setupCollisions(
     healthBar.width = playerHealth * 1.6;
 
     if (playerHealth <= 0) {
-      createExplosion(player.pos);
+      createExplosion(k, player.pos);
       k.play("explosionSound");
       player.destroy();
     }
