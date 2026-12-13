@@ -26,8 +26,18 @@ export function createHUD(k, playerHealth) {
     k.z(101),
   ]);
 
+  // score system
+  const scoreText = k.add([
+    k.text("Score: 0", { size: 20 }),
+    k.pos(20, 80),
+    k.fixed(),
+    k.color(255, 255, 255),
+    k.z(100),
+  ]);
+
   return {
     playerHealthText,
     healthBar,
+    scoreText,
   };
 }

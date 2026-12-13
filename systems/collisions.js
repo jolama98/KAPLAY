@@ -6,6 +6,7 @@ export function setupCollisions(
     dropItem,
     ENEMY_SIZE,
     playerHealth,
+    addScore,
     setPlayerHealth,
     playerHealthText,
     healthBar,
@@ -26,7 +27,7 @@ export function setupCollisions(
   // BULLET HITS ENEMY
   k.onCollide("bullet", "enemy", (bullet, enemy) => {
     bullet.destroy();
-
+    addScore(25);
     const explosionPosition = k.vec2(
       enemy.pos.x + ENEMY_SIZE / 2,
       enemy.pos.y + ENEMY_SIZE / 2,

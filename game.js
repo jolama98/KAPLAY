@@ -34,6 +34,13 @@ let playerHealth = 100;
 let bulletSprite = "bullet";
 const hud = createHUD(k, playerHealth);
 
+let score = 0;
+
+function addScore(points) {
+  score += points;
+  hud.scoreText.text = `Score: ${score}`;
+}
+
 // LOAD SOUNDS
 
 k.loadSound("shoot", "sound/shoot_laser_02.wav");
@@ -48,6 +55,7 @@ k.loadSprite("player", "assets/ships/2.png");
 k.loadSprite("enemy", "assets/ships/9.png");
 k.loadSprite("boss", "assets/ships/8.png");
 k.loadSprite("bullet", "assets/shots/1.png");
+k.loadSprite("dubble", "assets/items/rocket-1.png");
 k.loadSprite("powerup", "assets/items/rocket-1.png");
 
 k.loadSprite("explosionSprite", "assets/effects/fx-1.png", {
@@ -182,6 +190,7 @@ function flashPlayer() {
 setupCollisions(k, {
   spawnEnemy,
   setGameOver,
+  addScore,
   ENEMY_SIZE,
   playerHealth,
   setPlayerHealth,
