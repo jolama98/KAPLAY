@@ -6,6 +6,8 @@ import { createPlayer, PLAYER_SIZE } from "./entities/player.js";
 import { dropItem } from "./systems/powerups.js";
 import { createEnemy, ENEMY_SIZE } from "./entities/enemy.js";
 import { createBullet } from "./entities/bullet.js";
+import { createBuddleBullet } from "./entities/bullet.js";
+
 import { setupCollisions } from "./systems/collisions.js";
 // KAPLAY INITIALIZATION
 
@@ -32,6 +34,7 @@ const ENEMY_SPEED = 100;
 
 let playerHealth = 100;
 let bulletSprite = "bullet";
+let currentWeapon = "standard";
 const hud = createHUD(k, playerHealth);
 
 let score = 0;
@@ -55,7 +58,7 @@ k.loadSprite("player", "assets/ships/2.png");
 k.loadSprite("enemy", "assets/ships/9.png");
 k.loadSprite("boss", "assets/ships/8.png");
 k.loadSprite("bullet", "assets/shots/1.png");
-k.loadSprite("dubble", "assets/items/rocket-1.png");
+k.loadSprite("doubleBullet", "assets/items/rocket-1.png");
 k.loadSprite("powerup", "assets/items/rocket-1.png");
 
 k.loadSprite("explosionSprite", "assets/effects/fx-1.png", {
@@ -134,7 +137,13 @@ k.onKeyDown("d", () => {
 function shoot() {
   if (gameOver) return;
 
-  createBullet(k, player, PLAYER_SIZE, bulletSprite);
+  if (currentWeapon === "standard") {
+    createBullet(k, player, PLAYER_SIZE, bulletSprite);
+  }
+
+  if (currentWeapon === "doubleBullet") {
+    createBuddleBullet(k, player, PLAYER_SIZE, bulletSprite);
+  }
 }
 
 k.onKeyPress("space", () => {
