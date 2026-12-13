@@ -1,5 +1,6 @@
 import kaplay from "https://unpkg.com/kaplay@3001.0.19/dist/kaplay.mjs";
 
+import { createHUD } from "./ui/hub.js";
 import { createPlayer, PLAYER_SIZE } from "./entities/player.js";
 import { createEnemy, ENEMY_SIZE } from "./entities/enemy.js";
 import { createBullet } from "./entities/bullet.js";
@@ -29,6 +30,7 @@ const ENEMY_SPEED = 100;
 
 let playerHealth = 100;
 let bulletSprite = "bullet";
+const hud = createHUD(k, playerHealth);
 
 // LOAD SOUNDS
 
@@ -94,6 +96,12 @@ function checkBoundaries() {
   if (player.pos.x > maxX) {
     player.pos.x = maxX;
   }
+}
+
+// Player heath
+
+function setPlayerHealth(value) {
+  playerHealth = value;
 }
 
 // KEYBOARD MOVEMENT

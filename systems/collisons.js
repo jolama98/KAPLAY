@@ -1,16 +1,15 @@
-// COLLISION SYSTEM
-
 export function setupCollisions(
   k,
   {
+    spawnEnemy,
+    createExplosion,
+    dropItem,
     ENEMY_SIZE,
+    playerHealth,
+    setPlayerHealth,
     playerHealthText,
     healthBar,
     flashPlayer,
-    createExplosion,
-    dropItem,
-    spawnEnemy,
-    getBulletSprite,
     setBulletSprite,
   },
 ) {
@@ -48,12 +47,14 @@ export function setupCollisions(
     flashPlayer();
     k.shake(50);
 
-    playerHealthText.text = `Health: ${playerHealth - 25}`;
-    healthBar.width = (playerHealth - 25) * 1.6;
     playerHealth -= 25;
+    setPlayerHealth(playerHealth);
 
-    if (playerHealth < 1) {
-      createExplosion(enemy.pos);
+    playerHealthText.text = `Health: ${playerHealth}`;
+    healthBar.width = playerHealth * 1.6;
+
+    if (playerHealth <= 0) {
+      createExplosion(player.pos);
       k.play("explosionSound");
       player.destroy();
     }
