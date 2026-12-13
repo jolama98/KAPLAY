@@ -1,5 +1,9 @@
 import kaplay from "https://unpkg.com/kaplay@3001.0.19/dist/kaplay.mjs";
 
+import { createPlayer, PLAYER_SIZE } from "./entities/player.js";
+import { createEnemy, ENEMY_SIZE } from "./entities/enemy.js";
+import { createBullet } from "./entities/bullet.js";
+import { setupCollisions } from "./systems/collisions.js";
 // KAPLAY INITIALIZATION
 
 const k = kaplay({
@@ -20,9 +24,7 @@ const MAP_HEIGHT = 854;
 const BG_SPEED = 40;
 
 const PLAYER_SPEED = 380;
-const PLAYER_SIZE = 32;
 
-const ENEMY_SIZE = 32;
 const ENEMY_SPEED = 100;
 
 let playerHealth = 100;
@@ -55,6 +57,8 @@ k.loadSprite("explosionSprite", "assets/effects/fx-1.png", {
   },
 });
 
+const player = createPlayer(k, MAP_WIDTH, MAP_HEIGHT);
+
 // BACKGROUND
 
 // Assumes the background image is 640 x 480.
@@ -78,30 +82,6 @@ const background2 = k.add([
   k.z(-10),
 ]);
 
-// PLAEYER HEALTH
-const playerHealthText = k.add([
-  k.text(`Health: ${playerHealth}`, { size: 20 }),
-  k.pos(20, 10),
-  k.fixed(),
-  k.color(0, 255, 0),
-  k.z(100),
-]);
-
-const healthBarBackground = k.add([
-  k.rect(160, 14),
-  k.pos(20, 50),
-  k.color(70, 70, 70),
-  k.fixed(),
-  k.z(100),
-]);
-
-const healthBar = k.add([
-  k.rect(160, 14),
-  k.pos(20, 50),
-  k.color(50, 220, 100),
-  k.fixed(),
-  k.z(101),
-]);
 // PLAYER BOUNDARIES
 
 function checkBoundaries() {
@@ -116,16 +96,6 @@ function checkBoundaries() {
   }
 }
 
-// PLAYER
-
-const player = k.add([
-  k.sprite("player"),
-  k.area(),
-  k.pos((MAP_WIDTH - PLAYER_SIZE) / 2, MAP_HEIGHT - 80),
-  "player",
-  k.z(0),
-]);
-
 // KEYBOARD MOVEMENT
 
 k.onKeyDown("a", () => {
@@ -138,39 +108,8 @@ k.onKeyDown("d", () => {
   checkBoundaries();
 });
 
-// // TOUCHSCREEN TEST
-
-// k.onTouchStart((pos, touch) => {
-//   console.log("TOUCH START:", pos, touch);
-
-//   player.pos.x = pos.x - PLAYER_SIZE / 2;
-//   checkBoundaries();
-// });
-
-// k.onTouchMove((pos, touch) => {
-//   console.log("TOUCH MOVE:", pos);
-
-//   player.pos.x = pos.x - PLAYER_SIZE / 2;
-//   checkBoundaries();
-// });
-
-// k.onTouchEnd((pos, touch) => {
-//   console.log("TOUCH END");
-// });
-
-// SHOOTING
-
 function shoot() {
-  k.add([
-    k.pos(player.pos.x + PLAYER_SIZE / 2 - 2.5, player.pos.y - 15),
-    k.area(),
-    k.move(k.UP, 600),
-    k.sprite(bulletSprite),
-    "bullet",
-    k.z(0),
-  ]);
-
-  k.play("shoot");
+  createBullet(k, player, PLAYER_SIZE, bulletSprite);
 }
 
 k.onKeyPress("space", () => {
@@ -185,43 +124,20 @@ k.onUpdate("bullet", (bullet) => {
   }
 });
 
-// ITEM DROP
-
-function dropItem(position) {
-  // 30% chance to drop an item
-  if (!k.chance(1)) return;
-
-  k.add([
-    k.sprite("powerup"),
-    k.pos(position),
-    k.area(),
-    k.scale(1.5),
-    k.move(k.DOWN, ENEMY_SPEED),
-    "powerup",
-    k.z(0),
-  ]);
-}
-
-// ENEMIES
+// ENEMY SPAWNING
 
 function spawnEnemy() {
-  k.add([
-    k.sprite("enemy"),
-    k.area({
-      shape: new k.Rect(k.vec2(8, 8), 26, 6),
-    }),
-    k.pos(Math.random() * (MAP_WIDTH - ENEMY_SIZE), -ENEMY_SIZE),
-    k.move(k.DOWN, ENEMY_SPEED),
-    "enemy",
-    k.z(0),
-  ]);
+  createEnemy(k, MAP_WIDTH, ENEMY_SPEED);
+}
+function spawnEnemyLoop() {
+  spawnEnemy();
+
+  k.wait(k.rand(1, 3), () => {
+    spawnEnemyLoop();
+  });
 }
 
-// Spawn first enemy
-
-spawnEnemy();
-
-// Keep enemies inside the vertical game loop
+spawnEnemyLoop();
 
 k.onUpdate("enemy", (enemy) => {
   if (enemy.pos.y > MAP_HEIGHT) {
@@ -231,88 +147,6 @@ k.onUpdate("enemy", (enemy) => {
   }
 });
 
-// EXPLOSIONS
-
-function createExplosion(position) {
-  const explosion = k.add([
-    k.sprite("explosionSprite"),
-    k.pos(position),
-    k.anchor("center"),
-    k.scale(1.5),
-  ]);
-
-  explosion.play("bust", {
-    onEnd: () => {
-      explosion.destroy();
-    },
-  });
-}
-
-// COLLISIONS_FLASHES
-
-function flashPlayer() {
-  let flashes = 0;
-
-  k.loop(0.15, () => {
-    if (flashes >= 6) {
-      player.color = k.rgb(255, 255, 255);
-      return;
-    }
-
-    if (flashes % 2 === 0) {
-      player.color = k.rgb(255, 0, 0);
-    } else {
-      player.color = k.rgb(255, 255, 255);
-    }
-
-    flashes++;
-  });
-}
-// COLLISIONS
-
-k.onCollide("player", "powerup", (player, item) => {
-  console.log("Power-up collected!");
-  k.destroy(item);
-
-  bulletSprite = "powerup"; // Change the bullet sprite to the power-up sprite
-});
-
-k.onCollide("bullet", "enemy", (bullet, enemy) => {
-  bullet.destroy();
-
-  const explosionPosition = k.vec2(
-    enemy.pos.x + ENEMY_SIZE / 2,
-    enemy.pos.y + ENEMY_SIZE / 2,
-  );
-
-  createExplosion(explosionPosition);
-
-  k.play("explosionSound");
-  dropItem(enemy.pos);
-
-  enemy.destroy();
-
-  k.wait(1, () => {
-    spawnEnemy();
-  });
-});
-
-k.onCollide("player", "enemy", (player, enemy) => {
-  flashPlayer();
-  k.shake(50); // Shake intensity
-  playerHealthText.text = `Health: ${playerHealth - 25}`;
-  healthBar.width = (playerHealth - 25) * 1.6; // Update health bar width
-  playerHealth -= 25;
-  if (playerHealth < 1) {
-    const explosionPosition = k.vec2(
-      enemy.pos.x + ENEMY_SIZE / 3,
-      enemy.pos.y + ENEMY_SIZE / 3,
-    );
-    createExplosion(explosionPosition);
-    k.play("explosionSound");
-    player.destroy();
-  }
-});
 // BACKGROUND SCROLLING
 
 k.onUpdate(() => {
