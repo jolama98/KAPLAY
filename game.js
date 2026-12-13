@@ -18,7 +18,7 @@ const k = kaplay({
 });
 
 console.log("KAPLAY INITIALIZED");
-
+let gameOver = false;
 // GAME WORLD
 
 const MAP_WIDTH = 480;
@@ -38,6 +38,8 @@ const hud = createHUD(k, playerHealth);
 
 k.loadSound("shoot", "sound/shoot_laser_02.wav");
 k.loadSound("explosionSound", "sound/explosion_small_02.wav");
+k.loadSound("bigExplosionSound", "sound/death.wav");
+k.loadSound("playerHit", "sound/dark-shoot.wav");
 
 // LOAD SPRITES
 
@@ -106,6 +108,9 @@ function setPlayerHealth(value) {
   playerHealth = value;
 }
 
+function setGameOver() {
+  gameOver = true;
+}
 // KEYBOARD MOVEMENT
 
 k.onKeyDown("a", () => {
@@ -119,6 +124,8 @@ k.onKeyDown("d", () => {
 });
 
 function shoot() {
+  if (gameOver) return;
+
   createBullet(k, player, PLAYER_SIZE, bulletSprite);
 }
 
@@ -174,6 +181,7 @@ function flashPlayer() {
 
 setupCollisions(k, {
   spawnEnemy,
+  setGameOver,
   ENEMY_SIZE,
   playerHealth,
   setPlayerHealth,

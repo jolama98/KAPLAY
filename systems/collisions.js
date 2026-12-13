@@ -11,6 +11,7 @@ export function setupCollisions(
     healthBar,
     flashPlayer,
     setBulletSprite,
+    setGameOver,
   },
 ) {
   // PLAYER COLLECTS POWERUP
@@ -49,13 +50,15 @@ export function setupCollisions(
 
     playerHealth -= 25;
     setPlayerHealth(playerHealth);
+    k.play("playerHit");
 
     playerHealthText.text = `Health: ${playerHealth}`;
     healthBar.width = playerHealth * 1.6;
 
     if (playerHealth <= 0) {
       createExplosion(k, player.pos);
-      k.play("explosionSound");
+      k.play("bigExplosionSound");
+      setGameOver(); // Stops player controls
       player.destroy();
     }
   });
