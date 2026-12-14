@@ -1,8 +1,9 @@
 const POWERUP_SPEED = 100;
 
-export function dropItem(k, position) {
-  // 30% chance to drop an item
-  if (!k.chance(0.3)) return;
+export function dropItem(k, position, score) {
+  if (score < 500) return;
+
+  if (!k.chance(0.1)) return;
 
   k.add([
     k.sprite("powerup"),

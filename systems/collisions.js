@@ -7,10 +7,12 @@ export function setupCollisions(
     ENEMY_SIZE,
     playerHealth,
     addScore,
+    getScore,
     setPlayerHealth,
     playerHealthText,
     healthBar,
     flashPlayer,
+    setWeapon,
     setBulletSprite,
     setGameOver,
   },
@@ -20,6 +22,7 @@ export function setupCollisions(
     console.log("Power-up collected!");
 
     k.destroy(item);
+    setWeapon("double");
 
     setBulletSprite("powerup");
   });
@@ -35,7 +38,7 @@ export function setupCollisions(
 
     createExplosion(k, explosionPosition);
     k.play("explosionSound");
-    dropItem(k, enemy.pos);
+    dropItem(k, enemy.pos, getScore());
 
     enemy.destroy();
 

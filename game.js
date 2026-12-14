@@ -122,6 +122,10 @@ function setPlayerHealth(value) {
 function setGameOver() {
   gameOver = true;
 }
+
+function setWeapon(weapon) {
+  currentWeapon = weapon;
+}
 // KEYBOARD MOVEMENT
 
 k.onKeyDown("a", () => {
@@ -141,8 +145,8 @@ function shoot() {
     createBullet(k, player, PLAYER_SIZE, bulletSprite);
   }
 
-  if (currentWeapon === "doubleBullet") {
-    createBuddleBullet(k, player, PLAYER_SIZE, bulletSprite);
+  if (currentWeapon === "double") {
+    createBuddleBullet(k, player, PLAYER_SIZE, "doubleBullet");
   }
 }
 
@@ -199,7 +203,9 @@ function flashPlayer() {
 setupCollisions(k, {
   spawnEnemy,
   setGameOver,
+  setWeapon,
   addScore,
+  getScore: () => score,
   ENEMY_SIZE,
   playerHealth,
   setPlayerHealth,
@@ -210,6 +216,9 @@ setupCollisions(k, {
   dropItem,
   setBulletSprite: (sprite) => {
     bulletSprite = sprite;
+  },
+  setWeapon: (weapon) => {
+    currentWeapon = weapon;
   },
 });
 

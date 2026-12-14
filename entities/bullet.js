@@ -17,7 +17,7 @@ export function createBuddleBullet(k, player, PLAYER_SIZE, bulletSprite) {
   const leftBullet = k.add([
     k.pos(player.pos.x + 4, player.pos.y - 15),
     k.area(),
-    k.move(k.vec2(-0.5, -0.866), 600),
+    k.move(k.vec2(-0.2, -0.866), 600),
     k.sprite(bulletSprite),
     "bullet",
     k.z(0),
@@ -27,7 +27,7 @@ export function createBuddleBullet(k, player, PLAYER_SIZE, bulletSprite) {
   const rightBullet = k.add([
     k.pos(player.pos.x + PLAYER_SIZE - 4, player.pos.y - 15),
     k.area(),
-    k.move(k.vec2(0.5, -0.866), 600),
+    k.move(k.vec2(0.2, -0.866), 600),
     k.sprite(bulletSprite),
     "bullet",
     k.z(0),
