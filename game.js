@@ -126,6 +126,7 @@ function setGameOver() {
 function setWeapon(weapon) {
   currentWeapon = weapon;
 }
+
 // KEYBOARD MOVEMENT
 
 k.onKeyDown("a", () => {
@@ -152,6 +153,37 @@ function shoot() {
 
 k.onKeyPress("space", () => {
   shoot();
+});
+
+// Detect touch input
+
+let isTouching = false;
+let canShoot = true;
+
+k.onTouchStart(() => {
+  isTouching = true;
+});
+
+k.onTouchEnd(() => {
+  isTouching = false;
+});
+
+k.onUpdate(() => {
+  if (isTouching && canShoot) {
+    shoot();
+    canShoot = false;
+
+    wait(0.3, () => {
+      canShoot = true;
+    });
+  }
+});
+
+k.onTouchMove((pos) => {
+  if (isTouching) {
+    player.pos.x = pos.x - PLAYER_SIZE / 2;
+    checkBoundaries();
+  }
 });
 
 // Remove bullets outside the screen
