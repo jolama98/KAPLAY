@@ -74,7 +74,7 @@ k.loadSprite("explosionSprite", "assets/effects/fx-1.png", {
   },
 });
 
-const gameRoot = k.add([k.timer()]);
+const gameRoot = k.add([]);
 
 const player = createPlayer(k, MAP_WIDTH, MAP_HEIGHT, gameRoot);
 
@@ -209,12 +209,11 @@ function spawnEnemyLoop() {
 
   spawnEnemy();
 
-  gameRoot.wait(k.rand(1, 3), () => {
+  k.wait(k.rand(1, 3), () => {
     spawnEnemyLoop();
   });
 }
 
-spawnEnemyLoop();
 spawnEnemyLoop();
 
 // Collisions
@@ -243,22 +242,32 @@ function flashPlayer() {
 setupCollisions(k, {
   spawnEnemy,
   setGameOver,
-  setWeapon,
   addScore,
   getScore: () => score,
   ENEMY_SIZE,
+
   playerHealth,
   setPlayerHealth,
   playerHealthText: hud.playerHealthText,
   healthBar: hud.healthBar,
+
   flashPlayer,
-  createExplosion: (k, position) => {
+
+  gameRoot,
+  isGameOver: () => gameOver,
+
+  createExplosion: (k, position, gameRoot) => {
     createExplosion(k, position, gameRoot);
   },
-  dropItem,
+
+  dropItem: (k, position, score, gameRoot) => {
+    dropItem(k, position, score, gameRoot);
+  },
+
   setBulletSprite: (sprite) => {
     bulletSprite = sprite;
   },
+
   setWeapon: (weapon) => {
     currentWeapon = weapon;
   },

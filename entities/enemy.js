@@ -1,8 +1,7 @@
-// ENEMIES
 export const ENEMY_SIZE = 32;
 
 export function createEnemy(k, MAP_WIDTH, ENEMY_SPEED, gameRoot) {
-  const enemy = gameRoot.k.add([
+  const enemy = gameRoot.add([
     k.sprite("enemy"),
     k.area({
       shape: new k.Rect(k.vec2(8, 8), 30, 6),
@@ -12,5 +11,6 @@ export function createEnemy(k, MAP_WIDTH, ENEMY_SPEED, gameRoot) {
     "enemy",
     k.z(0),
   ]);
+
   return enemy;
 }
