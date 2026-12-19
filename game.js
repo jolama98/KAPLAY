@@ -5,11 +5,11 @@ import { createGameState } from "./systems/gameState.js";
 
 // KAPLAY INITIALIZATION
 const k = kaplay({
-  width: 480,
+  width: 960,
   height: 854,
   stretch: true,
   letterbox: true,
-  background: [20, 20, 30],
+  background: [12, 15, 24],
 });
 
 console.log("KAPLAY INITIALIZED");

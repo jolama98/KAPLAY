@@ -22,7 +22,7 @@ export function createGameScene(k, state) {
   const BG_SPEED = 40;
 
   // GAME WORLD
-  const gameRoot = k.add([]);
+  const gameRoot = k.add([k.pos(240, 0)]);
 
   // PLAYER
   const player = createPlayer(k, MAP_WIDTH, MAP_HEIGHT, gameRoot);
@@ -114,20 +114,30 @@ export function createGameScene(k, state) {
 
   k.onTouchMove((pos) => {
     if (isTouching && !state.gameOver) {
-      player.pos.x = pos.x - PLAYER_SIZE / 2;
+      player.pos.x = pos.x - 240 - PLAYER_SIZE / 2;
       checkBoundaries();
     }
   });
 
   k.onUpdate(() => {
-    if (isTouching && canShoot && !state.gameOver) {
-      shoot();
-      canShoot = false;
+    if (state.gameOver) return;
 
-      k.wait(0.3, () => {
-        canShoot = true;
-      });
-    }
+    state.tickPowerup(k.dt());
+
+    const percentage =
+      state.maxPowerupTime > 0 ? state.powerupTime / state.maxPowerupTime : 0;
+
+    hud.powerupBar.width = 160 * percentage;
+
+    hud.powerupText.text =
+      state.powerupTime > 0 ? `${state.powerupTime.toFixed(1)}s` : "INACTIVE";
+
+    hud.weaponText.text =
+      state.currentWeapon === "standard"
+        ? "STANDARD"
+        : state.score >= 2000
+          ? "TRIPLE SHOT"
+          : "DOUBLE SHOT";
   });
 
   // BULLET CLEANUP
