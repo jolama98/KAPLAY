@@ -1,4 +1,4 @@
-export function createHUD(k, playerHealth) {
+export function createHUD(k, playerHealth, state) {
   // COLORS
   const metal = [35, 48, 59];
   const darkMetal = [16, 25, 34];
@@ -110,7 +110,7 @@ export function createHUD(k, playerHealth) {
   addText("VESSEL SCHEMATIC", 32, 458, 12, cyan);
 
   k.add([
-    k.sprite("player"),
+    k.sprite(state.selectedShip || "ship2"),
     k.pos(92, 492),
     k.scale(1.5),
     k.fixed(),

@@ -1,5 +1,6 @@
 import { createPlayer, PLAYER_SIZE } from "../entities/player.js";
 import { createEnemy, ENEMY_SIZE } from "../entities/enemy.js";
+import { createPauseScene } from "./pause.js";
 import {
   createBullet,
   createBuddleBullet,
@@ -9,7 +10,6 @@ import {
 import { setupCollisions } from "../systems/collisions.js";
 import { createExplosion } from "../systems/effects.js";
 import { dropItem } from "../systems/powerups.js";
-
 import { createHUD } from "../ui/hub.js";
 
 export function createGameScene(k, state) {
@@ -17,7 +17,6 @@ export function createGameScene(k, state) {
   const MAP_WIDTH = 480;
   const MAP_HEIGHT = 854;
 
-  const PLAYER_SPEED = 380;
   const ENEMY_SPEED = 100;
   const BG_SPEED = 40;
 
@@ -33,9 +32,10 @@ export function createGameScene(k, state) {
     state.selectedShip || "ship2",
   );
 
-  // HUD
-  const hud = createHUD(k, state.playerHealth);
+  state.playerHealth = player.maxHealth;
 
+  // HUD
+  const hud = createHUD(k, state.playerHealth, state);
   // SCORE
   function addScore(points) {
     state.addScore(points);
@@ -57,42 +57,51 @@ export function createGameScene(k, state) {
 
   // PLAYER MOVEMENT
   k.onKeyDown("a", () => {
-    if (state.gameOver) return;
+    if (state.gameOver || state.paused) return;
 
-    player.move(-PLAYER_SPEED, 0);
+    player.move(-player.movementSpeed, 0);
     checkBoundaries();
   });
 
   k.onKeyDown("d", () => {
-    if (state.gameOver) return;
+    if (state.gameOver || state.paused) return;
 
-    player.move(PLAYER_SPEED, 0);
+    player.move(player.movementSpeed, 0);
     checkBoundaries();
   });
 
   // SHOOTING
+  let fireCooldown = 0;
 
   function shoot() {
-    if (state.gameOver) return;
+    if (state.gameOver || state.paused) return;
 
     if (state.currentWeapon === "standard") {
       createBullet(k, player, PLAYER_SIZE, "bullet", gameRoot);
-    }
-
-    if (state.currentWeapon === "double") {
+    } else if (state.currentWeapon === "double") {
       createBuddleBullet(k, player, PLAYER_SIZE, "doubleBullet", gameRoot);
-    }
-
-    if (state.currentWeapon === "triple") {
+    } else if (state.currentWeapon === "triple") {
       createTripleBullet(k, player, PLAYER_SIZE, "tripleBullet", gameRoot);
     }
   }
 
+  // HOLD SPACE TO FIRE
+  k.onKeyDown("space", () => {
+    if (state.gameOver || state.paused || fireCooldown > 0) return;
+
+    shoot();
+    fireCooldown = player.fireRate;
+  });
+
   // POWER-UP TIMER AND HUD
   k.onUpdate(() => {
-    if (state.gameOver) return;
+    if (state.gameOver || state.paused) return;
 
-    state.tickPowerup(k.dt());
+    const dt = k.dt();
+
+    state.tickPowerup(dt);
+
+    fireCooldown = Math.max(0, fireCooldown - dt);
 
     const percentage =
       state.maxPowerupTime > 0 ? state.powerupTime / state.maxPowerupTime : 0;
@@ -102,7 +111,6 @@ export function createGameScene(k, state) {
     hud.powerupText.text =
       state.powerupTime > 0 ? `${state.powerupTime.toFixed(1)}s` : "INACTIVE";
 
-    // WEAPON INDICATOR
     hud.weaponText.text =
       state.currentWeapon === "standard"
         ? "STANDARD"
@@ -110,15 +118,11 @@ export function createGameScene(k, state) {
           ? "DOUBLE ROCKETS"
           : "TRIPLE SHOT";
 
-    // UPGRADE PROGRESS
     hud.systemText.text = `UPGRADES: ${state.powerupsCollected}/10`;
   });
 
-  k.onKeyPress("space", shoot);
-
   // TOUCH CONTROLS
   let isTouching = false;
-  let canShoot = true;
 
   k.onTouchStart(() => {
     isTouching = true;
@@ -129,31 +133,10 @@ export function createGameScene(k, state) {
   });
 
   k.onTouchMove((pos) => {
-    if (isTouching && !state.gameOver) {
+    if (isTouching && !state.gameOver && !state.paused) {
       player.pos.x = pos.x - 240 - PLAYER_SIZE / 2;
       checkBoundaries();
     }
-  });
-
-  k.onUpdate(() => {
-    if (state.gameOver) return;
-
-    state.tickPowerup(k.dt());
-
-    const percentage =
-      state.maxPowerupTime > 0 ? state.powerupTime / state.maxPowerupTime : 0;
-
-    hud.powerupBar.width = 160 * percentage;
-
-    hud.powerupText.text =
-      state.powerupTime > 0 ? `${state.powerupTime.toFixed(1)}s` : "INACTIVE";
-
-    hud.weaponText.text =
-      state.currentWeapon === "standard"
-        ? "STANDARD"
-        : state.score >= 2000
-          ? "TRIPLE SHOT"
-          : "DOUBLE SHOT";
   });
 
   // BULLET CLEANUP
@@ -165,7 +148,7 @@ export function createGameScene(k, state) {
 
   // ENEMY SPAWNING
   function spawnEnemy() {
-    if (state.gameOver) return;
+    if (state.gameOver || state.paused) return;
 
     createEnemy(k, MAP_WIDTH, ENEMY_SPEED, gameRoot);
   }
@@ -173,9 +156,11 @@ export function createGameScene(k, state) {
   function spawnEnemyLoop() {
     if (state.gameOver) return;
 
-    spawnEnemy();
+    if (!state.paused) {
+      spawnEnemy();
+    }
 
-    k.wait(k.rand(1, 3), spawnEnemyLoop);
+    k.wait(1, spawnEnemyLoop);
   }
 
   spawnEnemyLoop();
@@ -204,7 +189,8 @@ export function createGameScene(k, state) {
   // COLLISIONS
   setupCollisions(k, {
     spawnEnemy,
-
+    player,
+    isPaused: () => state.paused,
     createExplosion: (k, position) => {
       createExplosion(k, position, gameRoot);
     },
@@ -234,15 +220,19 @@ export function createGameScene(k, state) {
 
     setGameOver: () => {
       state.setGameOver();
+
+      k.wait(0.5, () => {
+        k.go("gameover");
+      });
     },
 
     gameRoot,
     isGameOver: () => state.gameOver,
   });
 
-  // ENEMY MOVEMENT / DIFFICULTY
+  // ENEMY MOVEMENT AND DIFFICULTY
   k.onUpdate("enemy", (enemy) => {
-    if (state.gameOver) return;
+    if (state.gameOver || state.paused) return;
 
     const speedMultiplier = state.score >= 5000 ? 1.5 : 1;
 
@@ -250,7 +240,6 @@ export function createGameScene(k, state) {
 
     if (enemy.pos.y > MAP_HEIGHT) {
       enemy.pos.y = -ENEMY_SIZE;
-
       enemy.pos.x = Math.random() * (MAP_WIDTH - ENEMY_SIZE);
     }
   });
@@ -276,6 +265,8 @@ export function createGameScene(k, state) {
 
   // BACKGROUND SCROLLING
   k.onUpdate(() => {
+    if (state.gameOver || state.paused) return;
+
     const scrollAmount = BG_SPEED * k.dt();
 
     background1.pos.y += scrollAmount;
@@ -287,6 +278,46 @@ export function createGameScene(k, state) {
 
     if (background2.pos.y >= MAP_HEIGHT) {
       background2.pos.y = background1.pos.y - MAP_HEIGHT;
+    }
+  });
+
+  // PAUSE SYSTEM
+  let pauseOverlay = null;
+
+  function pauseGame() {
+    if (state.gameOver || state.paused) return;
+
+    console.log("PAUSE ACTIVATED");
+
+    state.paused = true;
+    pauseOverlay = createPauseScene(k);
+  }
+
+  function resumeGame() {
+    if (pauseOverlay) {
+      pauseOverlay.destroy();
+      pauseOverlay = null;
+    }
+
+    state.paused = false;
+  }
+
+  function quitGame() {
+    state.paused = false;
+    k.go("start");
+  }
+
+  k.onKeyPress("p", () => {
+    if (state.paused) {
+      resumeGame();
+    } else {
+      pauseGame();
+    }
+  });
+
+  k.onKeyPress("m", () => {
+    if (state.paused) {
+      quitGame();
     }
   });
 

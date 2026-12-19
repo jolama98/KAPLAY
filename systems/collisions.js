@@ -2,6 +2,7 @@ export function setupCollisions(
   k,
   {
     spawnEnemy,
+    player,
     createExplosion,
     dropItem,
     ENEMY_SIZE,
@@ -16,11 +17,12 @@ export function setupCollisions(
     setGameOver,
     gameRoot,
     isGameOver,
+    isPaused,
   },
 ) {
   // PLAYER COLLECTS POWERUP
   k.onCollide("player", "powerup", (player, item) => {
-    if (isGameOver()) return;
+    if (isGameOver() || isPaused()) return;
 
     console.log("Double-shot power-up collected!");
 
@@ -30,7 +32,7 @@ export function setupCollisions(
 
   // BULLET HITS ENEMY
   k.onCollide("bullet", "enemy", (bullet, enemy) => {
-    if (isGameOver()) return;
+    if (isGameOver() || isPaused()) return;
 
     bullet.destroy();
     addScore(25);
@@ -49,34 +51,37 @@ export function setupCollisions(
     enemy.destroy();
 
     k.wait(1, () => {
-      if (!isGameOver()) {
+      if (!isGameOver() && !isPaused()) {
         spawnEnemy();
       }
     });
   });
 
   // PLAYER HITS ENEMY
-  k.onCollide("player", "enemy", (player, enemy) => {
-    if (isGameOver()) return;
+  k.onCollide("player", "enemy", (playerObject, enemy) => {
+    if (isGameOver() || isPaused()) return;
 
     flashPlayer();
     k.shake(50);
 
     playerHealth = Math.max(0, playerHealth - 25);
+
     setPlayerHealth(playerHealth);
 
     k.play("playerHit");
 
     playerHealthText.text = `Health: ${playerHealth}`;
-    healthBar.width = playerHealth * 1.6;
+
+    healthBar.width = (playerHealth / player.maxHealth) * 160;
 
     if (playerHealth <= 0) {
-      createExplosion(k, player.pos, gameRoot);
+      createExplosion(k, playerObject.pos, gameRoot);
 
       k.play("bigExplosionSound");
 
       setGameOver();
-      player.destroy();
+
+      playerObject.destroy();
     }
   });
 }
