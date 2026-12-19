@@ -1,11 +1,11 @@
 const POWERUP_SPEED = 100;
 
-export function dropItem(k, position, score) {
+export function dropItem(k, position, score, gameRoot) {
   if (score < 500) return;
 
   if (!k.chance(0.1)) return;
 
-  k.add([
+  const powerup = gameRoot.add([
     k.sprite("powerup"),
     k.pos(position),
     k.area(),
@@ -14,4 +14,6 @@ export function dropItem(k, position, score) {
     "powerup",
     k.z(0),
   ]);
+
+  return powerup;
 }

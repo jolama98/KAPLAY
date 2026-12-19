@@ -1,5 +1,5 @@
-export function createExplosion(k, position) {
-  const explosion = k.add([
+export function createExplosion(k, position, gameRoot) {
+  const explosion = gameRoot.add([
     k.sprite("explosionSprite"),
     k.pos(position),
     k.anchor("center"),
@@ -9,7 +9,7 @@ export function createExplosion(k, position) {
 
   explosion.play("bust", {
     onEnd: () => {
-      k.destroy(explosion);
+      explosion.destroy();
     },
   });
 

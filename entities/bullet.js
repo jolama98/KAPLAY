@@ -1,6 +1,7 @@
 // BULLET ENTITY
-export function createBullet(k, player, PLAYER_SIZE, bulletSprite) {
-  const bullet = k.add([
+
+export function createBullet(k, player, PLAYER_SIZE, bulletSprite, gameRoot) {
+  const bullet = gameRoot.add([
     k.pos(player.pos.x + PLAYER_SIZE / 2 - 2.5, player.pos.y - 15),
     k.area(),
     k.move(k.UP, 600),
@@ -8,13 +9,21 @@ export function createBullet(k, player, PLAYER_SIZE, bulletSprite) {
     "bullet",
     k.z(0),
   ]);
+
   k.play("shoot");
+
   return bullet;
 }
 
-export function createBuddleBullet(k, player, PLAYER_SIZE, bulletSprite) {
+export function createBuddleBullet(
+  k,
+  player,
+  PLAYER_SIZE,
+  bulletSprite,
+  gameRoot,
+) {
   // LEFT BULLET
-  const leftBullet = k.add([
+  const leftBullet = gameRoot.add([
     k.pos(player.pos.x + 4, player.pos.y - 15),
     k.area(),
     k.move(k.vec2(-0.2, -0.866), 600),
@@ -24,7 +33,7 @@ export function createBuddleBullet(k, player, PLAYER_SIZE, bulletSprite) {
   ]);
 
   // RIGHT BULLET
-  const rightBullet = k.add([
+  const rightBullet = gameRoot.add([
     k.pos(player.pos.x + PLAYER_SIZE - 4, player.pos.y - 15),
     k.area(),
     k.move(k.vec2(0.2, -0.866), 600),

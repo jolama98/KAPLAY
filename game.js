@@ -74,7 +74,9 @@ k.loadSprite("explosionSprite", "assets/effects/fx-1.png", {
   },
 });
 
-const player = createPlayer(k, MAP_WIDTH, MAP_HEIGHT);
+const gameRoot = k.add([k.timer()]);
+
+const player = createPlayer(k, MAP_WIDTH, MAP_HEIGHT, gameRoot);
 
 // BACKGROUND
 
@@ -85,14 +87,14 @@ const BG_SCALE = MAP_HEIGHT / 480;
 const BG_WIDTH = 640 * BG_SCALE;
 const BG_X = (MAP_WIDTH - BG_WIDTH) / 2;
 
-const background1 = k.add([
+const background1 = gameRoot.add([
   k.sprite("spaceBackground"),
   k.pos(BG_X, 0),
   k.scale(BG_SCALE),
   k.z(-10),
 ]);
 
-const background2 = k.add([
+const background2 = gameRoot.add([
   k.sprite("spaceBackground"),
   k.pos(BG_X, -MAP_HEIGHT),
   k.scale(BG_SCALE),
@@ -143,11 +145,11 @@ function shoot() {
   if (gameOver) return;
 
   if (currentWeapon === "standard") {
-    createBullet(k, player, PLAYER_SIZE, bulletSprite);
+    createBullet(k, player, PLAYER_SIZE, bulletSprite, gameRoot);
   }
 
   if (currentWeapon === "double") {
-    createBuddleBullet(k, player, PLAYER_SIZE, "doubleBullet");
+    createBuddleBullet(k, player, PLAYER_SIZE, "doubleBullet", gameRoot);
   }
 }
 
@@ -197,16 +199,22 @@ k.onUpdate("bullet", (bullet) => {
 // ENEMY SPAWNING
 
 function spawnEnemy() {
-  createEnemy(k, MAP_WIDTH, ENEMY_SPEED);
+  if (gameOver) return;
+
+  createEnemy(k, MAP_WIDTH, ENEMY_SPEED, gameRoot);
 }
+
 function spawnEnemyLoop() {
+  if (gameOver) return;
+
   spawnEnemy();
 
-  k.wait(k.rand(1, 3), () => {
+  gameRoot.wait(k.rand(1, 3), () => {
     spawnEnemyLoop();
   });
 }
 
+spawnEnemyLoop();
 spawnEnemyLoop();
 
 // Collisions
@@ -244,7 +252,9 @@ setupCollisions(k, {
   playerHealthText: hud.playerHealthText,
   healthBar: hud.healthBar,
   flashPlayer,
-  createExplosion,
+  createExplosion: (k, position) => {
+    createExplosion(k, position, gameRoot);
+  },
   dropItem,
   setBulletSprite: (sprite) => {
     bulletSprite = sprite;
