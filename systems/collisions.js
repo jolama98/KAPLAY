@@ -35,7 +35,7 @@ export function setupCollisions(
     if (isGameOver() || isPaused()) return;
 
     bullet.destroy();
-    addScore(25);
+    addScore(enemy.points);
 
     const explosionPosition = k.vec2(
       enemy.pos.x + ENEMY_SIZE / 2,

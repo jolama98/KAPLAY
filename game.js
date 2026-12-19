@@ -27,18 +27,35 @@ k.loadSound("explosionSound", "sound/explosion_small_02.wav");
 k.loadSound("bigExplosionSound", "sound/death.wav");
 k.loadSound("playerHit", "sound/dark-shoot.wav");
 
-// LOAD SPRITES
+// LOAD ITEMS AND WEAPONS
 k.loadSprite("powerupDrop", "assets/items/power-up-1.png");
 k.loadSprite("doubleBullet", "assets/items/rocket-1.png");
 k.loadSprite("tripleBullet", "assets/shots/3.png");
-
-k.loadSprite("spaceBackground", "assets/backgrounds/1.png");
-k.loadSprite("player", "assets/ships/2.png");
-k.loadSprite("enemy", "assets/ships/9.png");
-k.loadSprite("boss", "assets/ships/8.png");
 k.loadSprite("bullet", "assets/shots/1.png");
 
-// EXPLOSION ANIMATION
+// LOAD BACKGROUND AND PLAYER
+k.loadSprite("spaceBackground", "assets/backgrounds/1.png");
+k.loadSprite("player", "assets/ships/2.png");
+
+// LOAD SELECTABLE SHIPS
+for (let i = 2; i <= 4; i++) {
+  k.loadSprite(`ship${i}`, `assets/ships/${i}.png`);
+}
+
+// LOAD RANDOM ENEMIES
+k.loadSprite("enemy5", "assets/ships/5.png");
+k.loadSprite("enemy9", "assets/ships/9.png");
+k.loadSprite("enemy10", "assets/ships/10.png");
+
+// LOAD BOSS ENEMIES
+k.loadSprite("boss7", "assets/ships/7.png");
+k.loadSprite("boss8", "assets/ships/8.png");
+
+// LOAD SHIELD EFFECTS
+k.loadSprite("shield1", "assets/effects/shield-1.png");
+k.loadSprite("shield2", "assets/effects/shield-2.png");
+
+// LOAD EXPLOSION ANIMATION
 k.loadSprite("explosionSprite", "assets/effects/fx-1.png", {
   sliceX: 6,
   sliceY: 1,
@@ -51,11 +68,6 @@ k.loadSprite("explosionSprite", "assets/effects/fx-1.png", {
     },
   },
 });
-
-// LOAD SELECTABLE SHIPS
-for (let i = 2; i <= 4; i++) {
-  k.loadSprite(`ship${i}`, `assets/ships/${i}.png`);
-}
 
 // START SCREEN
 k.scene("start", () => {
