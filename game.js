@@ -52,8 +52,9 @@ k.loadSprite("boss7", "assets/ships/7.png");
 k.loadSprite("boss8", "assets/ships/8.png");
 
 // LOAD SHIELD EFFECTS
+k.loadSprite("healthPowerup", "assets/items/power-up-4.png");
+k.loadSprite("shieldPowerup", "assets/items/power-up-5.png");
 k.loadSprite("shield1", "assets/effects/shield-1.png");
-k.loadSprite("shield2", "assets/effects/shield-2.png");
 
 // LOAD EXPLOSION ANIMATION
 k.loadSprite("explosionSprite", "assets/effects/fx-1.png", {
