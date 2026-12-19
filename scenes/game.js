@@ -1,5 +1,9 @@
 import kaplay from "https://unpkg.com/kaplay@3001.0.19/dist/kaplay.mjs";
 
+import { createStartScene } from "./scenes/start.js";
+import { createGameScene } from "./scenes/game.js";
+import { createPauseScene } from "./scenes/pause.js";
+import { createGameOverScene } from "./scenes/gameover.js";
 import { createExplosion } from "../systems/effects.js";
 import { createHUD } from "../ui/hub.js";
 import { createPlayer, PLAYER_SIZE } from "../entities/player.js";
