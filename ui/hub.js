@@ -26,7 +26,7 @@ export function createHUD(k, playerHealth) {
     k.z(101),
   ]);
 
-  // score system
+  // SCORE
   const scoreText = k.add([
     k.text("Score: 0", { size: 20 }),
     k.pos(20, 80),
@@ -35,9 +35,38 @@ export function createHUD(k, playerHealth) {
     k.z(100),
   ]);
 
+  // POWER-UP TIMER LABEL
+  const powerupText = k.add([
+    k.text("POWER-UP", { size: 14 }),
+    k.pos(20, 115),
+    k.fixed(),
+    k.color(255, 220, 50),
+    k.z(100),
+  ]);
+
+  // POWER-UP BAR BACKGROUND
+  const powerupBarBackground = k.add([
+    k.rect(160, 12),
+    k.pos(20, 138),
+    k.color(70, 70, 70),
+    k.fixed(),
+    k.z(100),
+  ]);
+
+  // POWER-UP BAR
+  const powerupBar = k.add([
+    k.rect(0, 12),
+    k.pos(20, 138),
+    k.color(255, 200, 30),
+    k.fixed(),
+    k.z(101),
+  ]);
+
   return {
     playerHealthText,
     healthBar,
     scoreText,
+    powerupText,
+    powerupBar,
   };
 }

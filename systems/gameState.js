@@ -6,6 +6,9 @@ export function createGameState() {
     bulletSprite: "bullet",
     gameOver: false,
 
+    powerupTime: 0,
+    maxPowerupTime: 0,
+
     addScore(points) {
       this.score += points;
     },
@@ -14,8 +17,21 @@ export function createGameState() {
       this.playerHealth = value;
     },
 
-    setWeapon(weapon) {
-      this.currentWeapon = weapon;
+    activatePowerup(seconds = 5) {
+      this.currentWeapon = "double";
+      this.powerupTime += seconds;
+      this.maxPowerupTime += seconds;
+    },
+
+    tickPowerup(deltaTime) {
+      if (this.powerupTime <= 0) return;
+
+      this.powerupTime = Math.max(0, this.powerupTime - deltaTime);
+
+      if (this.powerupTime === 0) {
+        this.currentWeapon = "standard";
+        this.maxPowerupTime = 0;
+      }
     },
 
     setGameOver() {
@@ -28,6 +44,8 @@ export function createGameState() {
       this.currentWeapon = "standard";
       this.bulletSprite = "bullet";
       this.gameOver = false;
+      this.powerupTime = 0;
+      this.maxPowerupTime = 0;
     },
   };
 }

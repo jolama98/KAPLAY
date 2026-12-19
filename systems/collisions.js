@@ -12,8 +12,7 @@ export function setupCollisions(
     playerHealthText,
     healthBar,
     flashPlayer,
-    setWeapon,
-    setBulletSprite,
+    activatePowerup,
     setGameOver,
     gameRoot,
     isGameOver,
@@ -23,11 +22,10 @@ export function setupCollisions(
   k.onCollide("player", "powerup", (player, item) => {
     if (isGameOver()) return;
 
-    console.log("Power-up collected!");
+    console.log("Double-shot power-up collected!");
 
     item.destroy();
-    setWeapon("double");
-    setBulletSprite("powerup");
+    activatePowerup(5);
   });
 
   // BULLET HITS ENEMY
@@ -64,7 +62,7 @@ export function setupCollisions(
     flashPlayer();
     k.shake(50);
 
-    playerHealth -= 25;
+    playerHealth = Math.max(0, playerHealth - 25);
     setPlayerHealth(playerHealth);
 
     k.play("playerHit");

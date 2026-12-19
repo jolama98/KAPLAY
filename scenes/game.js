@@ -1,6 +1,10 @@
 import { createPlayer, PLAYER_SIZE } from "../entities/player.js";
 import { createEnemy, ENEMY_SIZE } from "../entities/enemy.js";
-import { createBullet, createBuddleBullet } from "../entities/bullet.js";
+import {
+  createBullet,
+  createBuddleBullet,
+  createTripleBullet,
+} from "../entities/bullet.js";
 
 import { setupCollisions } from "../systems/collisions.js";
 import { createExplosion } from "../systems/effects.js";
@@ -69,9 +73,30 @@ export function createGameScene(k, state) {
     }
 
     if (state.currentWeapon === "double") {
-      createBuddleBullet(k, player, PLAYER_SIZE, "doubleBullet", gameRoot);
+      if (state.score >= 2000) {
+        createTripleBullet(k, player, PLAYER_SIZE, "doubleBullet", gameRoot);
+      } else {
+        createBuddleBullet(k, player, PLAYER_SIZE, "doubleBullet", gameRoot);
+      }
     }
   }
+
+  // POWER-UP TIMER AND HUD
+  k.onUpdate(() => {
+    if (state.gameOver) return;
+
+    state.tickPowerup(k.dt());
+
+    const percentage =
+      state.maxPowerupTime > 0 ? state.powerupTime / state.maxPowerupTime : 0;
+
+    hud.powerupBar.width = 160 * percentage;
+
+    hud.powerupText.text =
+      state.powerupTime > 0
+        ? `POWER-UP: ${state.powerupTime.toFixed(1)}s`
+        : "POWER-UP";
+  });
 
   k.onKeyPress("space", shoot);
 
@@ -177,12 +202,8 @@ export function createGameScene(k, state) {
 
     flashPlayer,
 
-    setWeapon: (weapon) => {
-      state.setWeapon(weapon);
-    },
-
-    setBulletSprite: (sprite) => {
-      state.bulletSprite = sprite;
+    activatePowerup: (seconds) => {
+      state.activatePowerup(seconds);
     },
 
     setGameOver: () => {
@@ -193,8 +214,14 @@ export function createGameScene(k, state) {
     isGameOver: () => state.gameOver,
   });
 
-  // ENEMY MOVEMENT / RESET
+  // ENEMY MOVEMENT / DIFFICULTY
   k.onUpdate("enemy", (enemy) => {
+    if (state.gameOver) return;
+
+    const speedMultiplier = state.score >= 5000 ? 1.5 : 1;
+
+    enemy.pos.y += enemy.speed * speedMultiplier * k.dt();
+
     if (enemy.pos.y > MAP_HEIGHT) {
       enemy.pos.y = -ENEMY_SIZE;
 
