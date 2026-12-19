@@ -1,14 +1,14 @@
 import kaplay from "https://unpkg.com/kaplay@3001.0.19/dist/kaplay.mjs";
 
-import { createExplosion } from "./systems/effects.js";
-import { createHUD } from "./ui/hub.js";
-import { createPlayer, PLAYER_SIZE } from "./entities/player.js";
-import { dropItem } from "./systems/powerups.js";
-import { createEnemy, ENEMY_SIZE } from "./entities/enemy.js";
-import { createBullet } from "./entities/bullet.js";
-import { createBuddleBullet } from "./entities/bullet.js";
+import { createExplosion } from "../systems/effects.js";
+import { createHUD } from "../ui/hub.js";
+import { createPlayer, PLAYER_SIZE } from "../entities/player.js";
+import { dropItem } from "../systems/powerups.js";
+import { createEnemy, ENEMY_SIZE } from "../entities/enemy.js";
+import { createBullet } from "../entities/bullet.js";
+import { createBuddleBullet } from "../entities/bullet.js";
 
-import { setupCollisions } from "./systems/collisions.js";
+import { setupCollisions } from "../systems/collisions.js";
 // KAPLAY INITIALIZATION
 
 const k = kaplay({
