@@ -6,7 +6,7 @@ export function dropItem(k, position, score, gameRoot) {
   if (!k.chance(0.1)) return;
 
   const powerup = gameRoot.add([
-    k.sprite("powerup"),
+    k.sprite("powerupDrop"),
     k.pos(position),
     k.area(),
     k.scale(1.5),

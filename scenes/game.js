@@ -25,7 +25,13 @@ export function createGameScene(k, state) {
   const gameRoot = k.add([k.pos(240, 0)]);
 
   // PLAYER
-  const player = createPlayer(k, MAP_WIDTH, MAP_HEIGHT, gameRoot);
+  const player = createPlayer(
+    k,
+    MAP_WIDTH,
+    MAP_HEIGHT,
+    gameRoot,
+    state.selectedShip || "ship2",
+  );
 
   // HUD
   const hud = createHUD(k, state.playerHealth);
@@ -65,19 +71,20 @@ export function createGameScene(k, state) {
   });
 
   // SHOOTING
+
   function shoot() {
     if (state.gameOver) return;
 
     if (state.currentWeapon === "standard") {
-      createBullet(k, player, PLAYER_SIZE, state.bulletSprite, gameRoot);
+      createBullet(k, player, PLAYER_SIZE, "bullet", gameRoot);
     }
 
     if (state.currentWeapon === "double") {
-      if (state.score >= 2000) {
-        createTripleBullet(k, player, PLAYER_SIZE, "doubleBullet", gameRoot);
-      } else {
-        createBuddleBullet(k, player, PLAYER_SIZE, "doubleBullet", gameRoot);
-      }
+      createBuddleBullet(k, player, PLAYER_SIZE, "doubleBullet", gameRoot);
+    }
+
+    if (state.currentWeapon === "triple") {
+      createTripleBullet(k, player, PLAYER_SIZE, "tripleBullet", gameRoot);
     }
   }
 
@@ -93,9 +100,18 @@ export function createGameScene(k, state) {
     hud.powerupBar.width = 160 * percentage;
 
     hud.powerupText.text =
-      state.powerupTime > 0
-        ? `POWER-UP: ${state.powerupTime.toFixed(1)}s`
-        : "POWER-UP";
+      state.powerupTime > 0 ? `${state.powerupTime.toFixed(1)}s` : "INACTIVE";
+
+    // WEAPON INDICATOR
+    hud.weaponText.text =
+      state.currentWeapon === "standard"
+        ? "STANDARD"
+        : state.currentWeapon === "double"
+          ? "DOUBLE ROCKETS"
+          : "TRIPLE SHOT";
+
+    // UPGRADE PROGRESS
+    hud.systemText.text = `UPGRADES: ${state.powerupsCollected}/10`;
   });
 
   k.onKeyPress("space", shoot);
